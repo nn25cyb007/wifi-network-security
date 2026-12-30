@@ -40,6 +40,23 @@ def security_recommendation(auth_type):
         return "Security type unclear. Check router settings."
 
 
+def security_risk(auth_type):
+
+    security = auth_type.upper()
+
+    if "WPA3" in security:
+        return "LOW RISK"
+
+    elif "WPA2" in security:
+        return "MEDIUM RISK"
+
+    elif "WEP" in security or "OPEN" in security:
+        return "HIGH RISK"
+
+    else:
+        return "UNKNOWN RISK"
+
+
 def scan_wifi():
 
     print("\n" + "=" * 50)
@@ -91,7 +108,9 @@ def scan_wifi():
                  recommendation = security_recommendation(
                            auth.group(1).strip()
                                     )
-                 print("Recommendation:", recommendation)    
+                 print("Recommendation:", recommendation)
+                 risk = security_risk(auth.group(1).strip())
+                 print("Security Risk:", risk)
             print("Encryption:",
                   encryption.group(1).strip() if encryption else "Not available")
 
@@ -127,7 +146,43 @@ def scan_wifi():
     print("=" * 50)
 
 
-scan_wifi()
+
+def main_menu():
+
+    while True:
+        print("\n" + "=" * 45)
+        print("       WIFI NETWORK SECURITY SCANNER")
+        print("=" * 45)
+
+        print("1. Scan WiFi Network")
+        print("2. About This Project")
+        print("3. Exit")
+
+        choice = input("\nEnter your choice (1-3): ")
+
+        if choice == "1":
+            scan_wifi()
+
+        elif choice == "2":
+            print("\nABOUT THIS PROJECT")
+            print("This project scans WiFi network information.")
+            print("It checks:")
+            print("- Authentication type")
+            print("- Encryption type")
+            print("- Signal strength")
+            print("- Security recommendations")
+
+        elif choice == "3":
+            print("\nThank you for using WiFi Scanner!")
+            break
+
+        else:
+            print("\nInvalid choice. Please enter 1, 2 or 3.")
+
+
+if __name__ == "__main__":
+    main_menu()
+
 
 
 
