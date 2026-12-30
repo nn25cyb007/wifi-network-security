@@ -19,6 +19,27 @@ def analyze_signal(signal_text):
     else:
         return "Weak"
 
+
+def security_recommendation(auth_type):
+
+    security = auth_type.upper()
+
+    if "WPA3" in security:
+        return "Good protection. Keep your router updated."
+
+    elif "WPA2" in security:
+        return "Use a strong password and update router firmware."
+
+    elif "WEP" in security:
+        return "WARNING: WEP is outdated. Upgrade to WPA2 or WPA3."
+
+    elif "OPEN" in security:
+        return "WARNING: No password protection. Avoid sensitive activities."
+
+    else:
+        return "Security type unclear. Check router settings."
+
+
 def scan_wifi():
 
     print("\n" + "=" * 50)
@@ -66,7 +87,11 @@ def scan_wifi():
 
             print("Authentication:",
                   auth.group(1).strip() if auth else "Not available")
-
+            if auth:
+                 recommendation = security_recommendation(
+                           auth.group(1).strip()
+                                    )
+                 print("Recommendation:", recommendation)    
             print("Encryption:",
                   encryption.group(1).strip() if encryption else "Not available")
 
