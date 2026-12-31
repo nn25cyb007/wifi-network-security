@@ -57,6 +57,50 @@ def security_risk(auth_type):
         return "UNKNOWN RISK"
 
 
+def generate_report(network_name, auth_type, encryption,
+                    signal_strength, signal_quality,
+                    recommendation, risk_level):
+
+    from datetime import datetime
+
+    report = f"""
+========================================
+       WIFI SECURITY SCAN REPORT
+========================================
+
+Date: {datetime.now().strftime("%d-%m-%Y %H:%M:%S")}
+
+Network Name: {network_name}
+Authentication: {auth_type}
+Encryption: {encryption}
+
+Signal Strength: {signal_strength}
+Signal Quality: {signal_quality}
+
+Security Risk: {risk_level}
+
+Recommendation:
+{recommendation}
+
+========================================
+             END OF REPORT
+========================================
+"""
+
+    
+    safe_name = re.sub(r'[^\w-]', '_', network_name)
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+    filename = f"wifi_report_{safe_name}_{timestamp}.txt"
+
+    with open(filename, "w", encoding="utf-8") as file:
+        file.write(report)
+
+    print("\nSecurity report saved successfully!")
+    print("File:", filename)
+
+
 def scan_wifi():
 
     print("\n" + "=" * 50)
@@ -74,9 +118,9 @@ def scan_wifi():
         output = result.stdout
 
         if result.returncode != 0:
-            print("Unable to scan Wi-Fi networks.")
-            return
-
+             print("Unable to scan Wi-Fi networks.")
+             print("Reason:", result.stderr)
+             return
         networks = re.split(r"(?m)^\s*SSID \d+\s*:", output)
 
         count = 0
@@ -134,12 +178,37 @@ def scan_wifi():
                     print("Security status: WPA2 detected")
                 else:
                     print("Security status: Check authentication type")
+            auth_type = auth.group(1).strip() if auth else "Not available"
 
-        if count == 0:
-            print("\nNo Wi-Fi networks detected.")
+            encryption_type = encryption.group(1).strip() if encryption else "Not available"
+
+            signal_strength = signal_value if signal else "Not available"
+
+            signal_quality = analyze_signal(signal_value) if signal else "Unknown"
+
+            risk_level = risk if auth else "Unknown"
+
+            generate_report(
+                 name,
+                 auth_type,
+                 encryption_type,
+                 signal_strength,
+                 signal_quality,
+                 recommendation if auth else "No recommendation available",
+                 risk_level
+            )
+        
+            if count == 0:
+                print("\nNo Wi-Fi networks detected.")
+
+    except FileNotFoundError:
+         print("Error: Windows Wi-Fi command not found.")
+
+    except subprocess.SubprocessError as error:
+         print("Wi-Fi scanning error:", error)
 
     except Exception as error:
-        print("Error:", error)
+         print("Unexpected error:", error)
 
     print("\n" + "=" * 50)
     print("              SCAN COMPLETED")
@@ -150,13 +219,13 @@ def scan_wifi():
 def main_menu():
 
     while True:
-        print("\n" + "=" * 45)
-        print("       WIFI NETWORK SECURITY SCANNER")
-        print("=" * 45)
-
-        print("1. Scan WiFi Network")
+        print("\n" + "=" * 50)
+        print("          WI-FI NETWORK SECURITY SCANNER")
+        print("=" * 50)
+        print("1. Scan Wi-Fi Networks")
         print("2. About This Project")
         print("3. Exit")
+        print("=" * 50)
 
         choice = input("\nEnter your choice (1-3): ")
 

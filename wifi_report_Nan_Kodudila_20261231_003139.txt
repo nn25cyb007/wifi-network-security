@@ -1,0 +1,22 @@
+
+========================================
+       WIFI SECURITY SCAN REPORT
+========================================
+
+Date: 31-12-2026 00:31:39
+
+Network Name: Nan Kodudila
+Authentication: WPA2-Personal
+Encryption: CCMP
+
+Signal Strength: 100%
+Signal Quality: Strong
+
+Security Risk: MEDIUM RISK
+
+Recommendation:
+Use a strong password and update router firmware.
+
+========================================
+             END OF REPORT
+========================================
